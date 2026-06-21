@@ -1,0 +1,211 @@
+<div class="content-section active" id="section-album">
+    <div class="section-header">
+        <h2>🖼️ 相册管理 <small>Album Management</small></h2>
+        <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary btn-sm" onclick="showUploadModal()">+ 上传图片</button>
+            <button class="btn btn-secondary btn-sm" onclick="showAlbumFormModal()">+ 新建相册</button>
+        </div>
+    </div>
+
+    <div class="album-layout">
+        <div class="album-sidebar">
+            <div class="search-bar">
+                <input type="text" id="albumSearch" placeholder="搜索相册..." onkeydown="if(event.key==='Enter') loadAlbums()">
+            </div>
+            <div class="album-list" id="albumList">
+                <div class="album-item active" data-album-id="0">
+                    <span class="album-name">📁 全部图片</span>
+                    <span class="album-count" id="allImageCount">0</span>
+                </div>
+            </div>
+        </div>
+        <div class="album-content" id="albumContent">
+            <div class="search-bar" style="margin-bottom:16px;">
+                <input type="text" id="albumImageSearch" placeholder="在当前相册中搜索..." onkeydown="if(event.key==='Enter') loadAlbumImages()">
+                <button class="btn btn-primary btn-sm" onclick="loadAlbumImages()">搜索</button>
+            </div>
+            <div class="image-grid album-image-grid" id="albumImageGrid"></div>
+            <div class="pagination" id="albumPagination"></div>
+            <div class="empty-state hidden" id="albumEmpty" style="min-height:30vh;">
+                <div class="empty-icon">📁</div>
+                <h3>相册中还没有图片</h3>
+                <p>选择图片后添加到该相册，或者上传新图片。</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ─── Album Management ────────────────────────────────
+let currentAlbumId = 0; // 0 = all images
+let albumPage = 1, albumTotalPages = 1;
+
+async function loadAlbums() {
+    const keywordEl = document.getElementById('albumSearch');
+    const keyword = keywordEl ? keywordEl.value.trim() : '';
+    const params = new URLSearchParams();
+    if (keyword) params.set('keyword', keyword);
+    params.set('page', '1'); params.set('size', '50');
+
+    try {
+        const resp = await apiFetch('/api/albums?' + params);
+        const pageData = await resp.json();
+        const listEl = document.getElementById('albumList');
+        if (!listEl) return;
+
+        // Count all images
+        const allResp = await apiFetch('/api/images?page=1&size=1');
+        const allData = await allResp.json();
+        const countEl = document.getElementById('allImageCount');
+        if (countEl) countEl.textContent = allData.total || 0;
+
+        let html = `<div class="album-item${currentAlbumId === 0 ? ' active' : ''}" data-album-id="0" onclick="selectAlbum(0)">
+            <span class="album-name">📁 全部图片</span>
+            <span class="album-count">${allData.total || 0}</span>
+        </div>`;
+
+        (pageData.records || []).forEach(album => {
+            html += `<div class="album-item${currentAlbumId === album.id ? ' active' : ''}" data-album-id="${album.id}" onclick="selectAlbum(${album.id})">
+                <span class="album-name">📁 ${escapeHtml(album.name)}</span>
+                <span class="album-count">${album.imageCount || 0}</span>
+                <span class="album-actions">
+                    <button class="btn btn-secondary btn-xs" onclick="event.stopPropagation();editAlbum(${album.id})" title="编辑">✏️</button>
+                    <button class="btn btn-secondary btn-xs" onclick="event.stopPropagation();deleteAlbum(${album.id})" title="删除" style="color:var(--danger-color);">🗑</button>
+                </span>
+            </div>`;
+        });
+        listEl.innerHTML = html;
+    } catch (e) {
+        console.error('Failed to load albums:', e);
+    }
+}
+
+function selectAlbum(albumId) {
+    currentAlbumId = albumId;
+    albumPage = 1;
+    const items = document.querySelectorAll('#albumList .album-item');
+    items.forEach(item => item.classList.toggle('active', parseInt(item.dataset.albumId) === albumId));
+    loadAlbumImages();
+}
+
+async function loadAlbumImages(page) {
+    if (page) albumPage = page;
+    const keywordEl = document.getElementById('albumImageSearch');
+    const keyword = keywordEl ? keywordEl.value.trim() : '';
+    const params = new URLSearchParams();
+    if (keyword) params.set('keyword', keyword);
+    params.set('page', albumPage); params.set('size', 10);
+
+    let resp;
+    try {
+        if (currentAlbumId === 0) {
+            resp = await apiFetch('/api/images?' + params);
+        } else {
+            resp = await apiFetch(`/api/albums/${currentAlbumId}/images?page=${albumPage}&size=10`);
+        }
+        const pageData = await resp.json();
+        albumTotalPages = Math.ceil(pageData.total / pageData.size) || 1;
+        renderImageGrid('albumImageGrid', pageData.records, currentAlbumId === 0);
+        renderPagination('albumPagination', albumPage, albumTotalPages, loadAlbumImages);
+        const emptyEl = document.getElementById('albumEmpty');
+        if (emptyEl) emptyEl.classList.toggle('hidden', pageData.total > 0);
+    } catch (e) {
+        console.error('Failed to load album images:', e);
+        const grid = document.getElementById('albumImageGrid');
+        if (grid) grid.innerHTML = '';
+        const pagEl = document.getElementById('albumPagination');
+        if (pagEl) pagEl.innerHTML = '';
+        const emptyEl = document.getElementById('albumEmpty');
+        if (emptyEl) emptyEl.classList.remove('hidden');
+    }
+}
+
+// ─── Album CRUD ──────────────────────────────────────
+function showAlbumFormModal(editId) {
+    const idEl = document.getElementById('editAlbumId');
+    if (idEl) idEl.value = editId || '';
+    const titleEl = document.getElementById('albumFormTitle');
+    if (titleEl) titleEl.textContent = editId ? '✏️ 编辑相册' : '📁 新建相册';
+    const submitEl = document.getElementById('albumFormSubmitBtn');
+    if (submitEl) submitEl.textContent = editId ? '保存' : '创建';
+    const nameEl = document.getElementById('albumFormName');
+    if (nameEl) nameEl.value = editId ? '' : '';
+    const descEl = document.getElementById('albumFormDesc');
+    if (descEl) descEl.value = '';
+    const statusEl = document.getElementById('albumFormStatus');
+    if (statusEl) { statusEl.className = 'status-msg'; statusEl.textContent = ''; }
+    openModal('albumFormModal');
+}
+
+function editAlbum(id) {
+    showAlbumFormModal(id);
+}
+
+async function saveAlbum() {
+    const id = document.getElementById('editAlbumId').value;
+    const name = document.getElementById('albumFormName').value.trim();
+    const description = document.getElementById('albumFormDesc').value.trim();
+
+    if (!name) { showStatus('albumFormStatus', '请输入相册名称', 'error'); return; }
+
+    try {
+        let resp;
+        if (id) {
+            resp = await apiFetch(`/api/albums/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, description })
+            });
+        } else {
+            resp = await apiFetch('/api/albums', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, description })
+            });
+        }
+        if (!resp.ok) { const err = await resp.text(); throw new Error(err); }
+        closeModal('albumFormModal');
+        loadAlbums();
+    } catch (e) {
+        showStatus('albumFormStatus', '操作失败: ' + e.message, 'error');
+    }
+}
+
+async function deleteAlbum(albumId) {
+    if (!confirm('确定要删除该相册吗？')) return;
+    try {
+        await apiFetch(`/api/albums/${albumId}`, { method: 'DELETE' });
+        if (currentAlbumId === albumId) selectAlbum(0);
+        loadAlbums();
+    } catch (e) { console.error(e); }
+}
+
+// ─── Add to Album ────────────────────────────────────
+async function showAddToAlbum(imageId) {
+    document.getElementById('addToAlbumImageId').value = imageId;
+    try {
+        const resp = await apiFetch('/api/albums?size=50');
+        const data = await resp.json();
+        const select = document.getElementById('addToAlbumSelect');
+        select.innerHTML = (data.records || []).map(a => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('');
+    } catch (e) { console.error(e); }
+    openModal('addToAlbumModal');
+}
+
+async function addToAlbum() {
+    const imageId = document.getElementById('addToAlbumImageId').value;
+    const albumId = document.getElementById('addToAlbumSelect').value;
+    try {
+        const resp = await apiFetch(`/api/albums/${albumId}/images`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ imageIds: [parseInt(imageId)] })
+        });
+        if (!resp.ok) throw new Error(await resp.text());
+        closeModal('addToAlbumModal');
+        loadAlbums();
+    } catch (e) {
+        showStatus('addToAlbumStatus', '添加失败: ' + e.message, 'error');
+    }
+}
+</script>

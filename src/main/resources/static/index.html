@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的相册</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+        }
+
+        :root {
+            --bg-base: #080810;
+            --text-primary: #f0f0f5;
+            --text-secondary: rgba(240, 240, 245, 0.65);
+            --text-tertiary: rgba(240, 240, 245, 0.32);
+            --glass-bg: rgba(18, 18, 38, 0.4);
+            --glass-bg-hover: rgba(24, 24, 50, 0.55);
+            --glass-bg-active: rgba(255, 255, 255, 0.06);
+            --glass-bg-card: rgba(18, 18, 38, 0.35);
+            --glass-border-inner: rgba(255, 255, 255, 0.07);
+            --glass-border-outer: rgba(255, 255, 255, 0.03);
+            --glass-border-hover: rgba(255, 255, 255, 0.14);
+            --shadow-sm: 0 2px 16px rgba(0, 0, 0, 0.25);
+            --shadow-md: 0 8px 40px rgba(0, 0, 0, 0.35);
+            --shadow-lg: 0 16px 56px rgba(0, 0, 0, 0.45);
+            --highlight-top: rgba(255, 255, 255, 0.05);
+            --highlight-bottom: rgba(255, 255, 255, 0.02);
+            --arrow-bg: rgba(255, 255, 255, 0.06);
+            --dots-bg: rgba(0, 0, 0, 0.3);
+            --dots-inactive: rgba(255, 255, 255, 0.25);
+            --dots-active: #fff;
+            --nav-color: rgba(255, 255, 255, 0.38);
+            --nav-color-hover: rgba(255, 255, 255, 0.7);
+            --nav-color-active: #fff;
+            --nav-bar: #6366f1;
+            --section-label: rgba(255, 255, 255, 0.12);
+            --avatar-gradient: linear-gradient(135deg, #6366f1, #ec4899);
+            --overlay-gradient: linear-gradient(transparent, rgba(0, 0, 0, 0.8) 75%);
+            --accent-1: #6366f1;
+            --accent-2: #8b5cf6;
+            --accent-3: #ec4899;
+            --btn-bg: linear-gradient(135deg, #6366f1, #8b5cf6);
+            --btn-color: #fff;
+            --btn-shadow: 0 4px 16px rgba(99, 102, 241, 0.3);
+            --scrollbar-thumb: rgba(255, 255, 255, 0.06);
+            --scrollbar-thumb-hover: rgba(255, 255, 255, 0.12);
+            --orb-1: rgba(99, 102, 241, 0.1);
+            --orb-2: rgba(139, 92, 246, 0.07);
+            --orb-3: rgba(236, 72, 153, 0.05);
+            --blur-sidebar: blur(36px) saturate(1.5);
+            --blur-navbar: blur(28px) saturate(1.4);
+            --blur-card: blur(24px) saturate(1.4);
+            --blur-arrow: blur(20px) saturate(1.5);
+            --blur-dots: blur(18px) saturate(1.4);
+            --theme-btn-bg: rgba(18, 18, 38, 0.45);
+            --theme-btn-border: rgba(255, 255, 255, 0.08);
+            --theme-btn-color: rgba(255, 255, 255, 0.45);
+            --logout-bg: rgba(255, 255, 255, 0.05);
+            --logout-border: rgba(255, 255, 255, 0.08);
+            --danger-bg: rgba(239, 68, 68, 0.15);
+            --danger-border: rgba(239, 68, 68, 0.3);
+            --danger-color: #ef4444;
+            --tag-bg: rgba(99, 102, 241, 0.12);
+            --tag-color: #a5b4fc;
+        }
+
+        [data-theme="light"] {
+            --bg-base: #f0f4f8;
+            --text-primary: #1a1a30;
+            --text-secondary: rgba(26, 26, 48, 0.6);
+            --text-tertiary: rgba(26, 26, 48, 0.35);
+            --glass-bg: rgba(255, 255, 255, 0.52);
+            --glass-bg-hover: rgba(255, 255, 255, 0.7);
+            --glass-bg-active: rgba(0, 0, 0, 0.04);
+            --glass-bg-card: rgba(255, 255, 255, 0.5);
+            --glass-border-inner: rgba(0, 0, 0, 0.06);
+            --glass-border-outer: rgba(0, 0, 0, 0.03);
+            --glass-border-hover: rgba(0, 0, 0, 0.14);
+            --shadow-sm: 0 2px 16px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 8px 40px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 16px 56px rgba(0, 0, 0, 0.08);
+            --highlight-top: rgba(255, 255, 255, 0.6);
+            --highlight-bottom: rgba(255, 255, 255, 0.3);
+            --arrow-bg: rgba(0, 0, 0, 0.04);
+            --dots-bg: rgba(0, 0, 0, 0.08);
+            --dots-inactive: rgba(0, 0, 0, 0.18);
+            --dots-active: #6366f1;
+            --nav-color: rgba(0, 0, 0, 0.4);
+            --nav-color-hover: rgba(0, 0, 0, 0.7);
+            --nav-color-active: #333;
+            --nav-bar: #6366f1;
+            --section-label: rgba(0, 0, 0, 0.2);
+            --avatar-gradient: linear-gradient(135deg, #6366f1, #ec4899);
+            --overlay-gradient: linear-gradient(transparent, rgba(0, 0, 0, 0.5) 75%);
+            --btn-bg: linear-gradient(135deg, #6366f1, #8b5cf6);
+            --btn-color: #fff;
+            --btn-shadow: 0 4px 16px rgba(99, 102, 241, 0.25);
+            --scrollbar-thumb: rgba(0, 0, 0, 0.1);
+            --scrollbar-thumb-hover: rgba(0, 0, 0, 0.18);
+            --orb-1: rgba(99, 102, 241, 0.06);
+            --orb-2: rgba(139, 92, 246, 0.04);
+            --orb-3: rgba(236, 72, 153, 0.03);
+            --blur-sidebar: blur(36px) saturate(1.8);
+            --blur-navbar: blur(28px) saturate(1.8);
+            --blur-card: blur(24px) saturate(1.8);
+            --blur-arrow: blur(20px) saturate(1.8);
+            --blur-dots: blur(18px) saturate(1.6);
+            --theme-btn-bg: rgba(255, 255, 255, 0.5);
+            --theme-btn-border: rgba(0, 0, 0, 0.06);
+            --theme-btn-color: rgba(0, 0, 0, 0.4);
+            --logout-bg: rgba(0, 0, 0, 0.03);
+            --logout-border: rgba(0, 0, 0, 0.08);
+            --danger-bg: rgba(239, 68, 68, 0.08);
+            --danger-border: rgba(239, 68, 68, 0.2);
+            --tag-bg: rgba(99, 102, 241, 0.08);
+            --tag-color: #6366f1;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-base);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            position: relative;
+            transition: background 0.6s ease;
+        }
+
+        .bg-orbs { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+        .bg-orbs .orb { position: absolute; border-radius: 50%; }
+        .bg-orbs .orb-1 { width: 600px; height: 600px; background: radial-gradient(circle, var(--orb-1), transparent 70%); filter: blur(100px); top: -12%; left: -8%; animation: orbFloat1 18s ease-in-out infinite; }
+        .bg-orbs .orb-2 { width: 500px; height: 500px; background: radial-gradient(circle, var(--orb-2), transparent 70%); filter: blur(90px); bottom: -10%; right: -6%; animation: orbFloat2 22s ease-in-out infinite; }
+        .bg-orbs .orb-3 { width: 380px; height: 380px; background: radial-gradient(circle, var(--orb-3), transparent 70%); filter: blur(80px); top: 55%; left: 45%; animation: orbFloat3 20s ease-in-out infinite; }
+        @keyframes orbFloat1 { 0%, 100% { transform: translate(0, 0) scale(1); } 33% { transform: translate(70px, -50px) scale(1.07); } 66% { transform: translate(-35px, 25px) scale(0.94); } }
+        @keyframes orbFloat2 { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-60px, -40px) scale(1.05); } }
+        @keyframes orbFloat3 { 0%, 100% { transform: translate(0, 0) scale(1); } 25% { transform: translate(35px, -25px) scale(1.08); } 75% { transform: translate(-45px, 35px) scale(0.92); } }
+
+        .theme-toggle {
+            position: fixed; bottom: 24px; left: 24px; z-index: 200;
+            width: 42px; height: 42px; border-radius: 50%;
+            background: var(--theme-btn-bg);
+            backdrop-filter: blur(16px) saturate(1.4);
+            -webkit-backdrop-filter: blur(16px) saturate(1.4);
+            border: 1px solid var(--theme-btn-border);
+            color: var(--theme-btn-color); cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.4s ease;
+            box-shadow: var(--shadow-sm), inset 0 1px 0 var(--highlight-top);
+        }
+        .theme-toggle:hover { background: var(--glass-bg-hover); border-color: var(--glass-border-hover); color: var(--text-secondary); transform: scale(1.1); box-shadow: var(--shadow-md), inset 0 1px 0 var(--highlight-top); }
+        .theme-toggle svg { width: 18px; height: 18px; display: none; }
+        .theme-toggle .icon-dark { display: block; }
+        [data-theme="light"] .theme-toggle .icon-dark { display: none; }
+        [data-theme="light"] .theme-toggle .icon-light { display: block; }
+
+        .glass-panel {
+            background: var(--glass-bg); backdrop-filter: var(--blur-card); -webkit-backdrop-filter: var(--blur-card);
+            border: 1px solid var(--glass-border-inner);
+            box-shadow: var(--shadow-md), 0 0 0 1px var(--glass-border-outer), inset 0 1px 0 var(--highlight-top), inset 0 -1px 0 var(--highlight-bottom);
+            position: relative; overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 230px; min-width: 230px; height: calc(100vh - 24px);
+            margin: 12px; margin-right: 0; position: sticky; top: 12px;
+            display: flex; flex-direction: column; border-radius: 24px;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1), min-width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 50;
+            background: var(--glass-bg); backdrop-filter: var(--blur-sidebar); -webkit-backdrop-filter: var(--blur-sidebar);
+            border: 1px solid var(--glass-border-inner);
+            box-shadow: var(--shadow-lg), 0 0 0 1px var(--glass-border-outer), inset 0 1px 0 var(--highlight-top);
+            overflow: hidden;
+        }
+        .sidebar::before {
+            content: ''; position: absolute; inset: 0; border-radius: 24px;
+            background-image: var(--noise); pointer-events: none; z-index: 0; opacity: 0.5;
+        }
+        .sidebar.collapsed { width: 68px; min-width: 68px; }
+        .sidebar > * { position: relative; z-index: 2; }
+
+        .sidebar-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 16px; height: 62px; flex-shrink: 0; }
+        .sidebar-header .brand { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; color: var(--text-primary); }
+        .sidebar-header .brand span { font-size: 22px; flex-shrink: 0; }
+        .sidebar-header .brand .brand-text { transition: opacity 0.3s; }
+        .sidebar.collapsed .sidebar-header .brand .brand-text { opacity: 0; }
+
+        .sidebar-toggle {
+            flex-shrink: 0; width: 30px; height: 30px; border-radius: 10px;
+            background: var(--glass-bg); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            border: 1px solid var(--glass-border-inner); color: var(--text-tertiary); cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: all 0.3s ease;
+        }
+        .sidebar-toggle:hover { background: var(--glass-bg-hover); color: var(--text-primary); border-color: var(--glass-border-hover); }
+        .sidebar-toggle svg { transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); display: block; }
+        .sidebar.collapsed .sidebar-toggle svg { transform: rotate(180deg); }
+
+        .sidebar-nav { flex: 1; padding: 8px 8px 12px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+        .nav-item {
+            display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px;
+            cursor: pointer; transition: all 0.3s ease;
+            color: var(--nav-color); white-space: nowrap; text-decoration: none; position: relative;
+        }
+        .nav-item:hover { background: var(--glass-bg); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: var(--nav-color-hover); }
+        .nav-item.active { background: var(--glass-bg-active); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: var(--nav-color-active); }
+        .nav-item.active::before { content: ''; position: absolute; left: -8px; top: 50%; transform: translateY(-50%); width: 3px; height: 20px; border-radius: 0 3px 3px 0; background: var(--nav-bar); transition: opacity 0.3s; }
+        .sidebar.collapsed .nav-item.active::before { opacity: 0; }
+        .nav-item .nav-icon { font-size: 20px; flex-shrink: 0; width: 24px; text-align: center; }
+        .nav-item .nav-label { transition: opacity 0.2s; font-size: 14px; font-weight: 500; }
+        .sidebar.collapsed .nav-item .nav-label { opacity: 0; width: 0; overflow: hidden; }
+        .sidebar.collapsed .nav-item { justify-content: center; padding: 10px 0; }
+        .nav-section-title { font-size: 10px; font-weight: 600; color: var(--section-label); text-transform: uppercase; letter-spacing: 1.2px; padding: 18px 12px 6px; transition: opacity 0.2s; }
+        .sidebar.collapsed .nav-section-title { opacity: 0; height: 0; padding: 0; overflow: hidden; }
+
+        /* Content */
+        .content-area { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; z-index: 1; }
+        .navbar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 28px; margin: 12px 20px 0; border-radius: 20px; flex-shrink: 0;
+            background: var(--glass-bg); backdrop-filter: var(--blur-navbar); -webkit-backdrop-filter: var(--blur-navbar);
+            border: 1px solid var(--glass-border-inner);
+            box-shadow: var(--shadow-sm), 0 0 0 1px var(--glass-border-outer), inset 0 1px 0 var(--highlight-top);
+            overflow: hidden;
+        }
+        .navbar .page-title { font-size: 17px; font-weight: 600; letter-spacing: -0.2px; color: var(--text-primary); }
+        .navbar .user-area { display: flex; align-items: center; gap: 10px; }
+        .navbar .user-area .username { font-size: 13px; color: var(--text-secondary); }
+        .navbar .user-area .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--avatar-gradient); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: #fff; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3); }
+        .navbar .user-area .logout-btn { padding: 6px 14px; background: var(--logout-bg); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--logout-border); border-radius: 12px; color: var(--text-secondary); font-size: 13px; font-family: inherit; cursor: pointer; transition: all 0.3s ease; }
+        .navbar .user-area .logout-btn:hover { background: var(--glass-bg-hover); color: var(--text-primary); border-color: var(--glass-border-hover); }
+        .navbar .user-area .avatar-img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3); cursor: pointer; }
+        .navbar .user-area .avatar { cursor: pointer; }
+        .avatar-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .avatar-grid .avatar-item { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; cursor: pointer; border: 2px solid transparent; transition: all 0.2s; }
+        .avatar-grid .avatar-item:hover { border-color: var(--accent-1); }
+        .avatar-grid .avatar-item.current { border-color: var(--accent-1); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3); }
+
+        .main { flex: 1; padding: 28px 20px 40px; overflow-y: auto; }
+        .content-section { display: none; }
+        .content-section.active { display: block; }
+
+        .section-header { display: flex; align-items: center; justify-content: space-between; margin: 0 16px 24px; flex-wrap: wrap; gap: 12px; }
+        .section-header h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.2px; color: var(--text-primary); }
+        .section-header h2 small { font-size: 13px; font-weight: 400; color: var(--text-tertiary); margin-left: 8px; }
+
+        /* Buttons */
+        .btn {
+            padding: 8px 18px; border-radius: 12px; font-size: 13px; font-weight: 500; font-family: inherit;
+            border: 1px solid transparent; cursor: pointer; transition: all 0.3s ease;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-primary { background: var(--btn-bg); color: var(--btn-color); border: none; box-shadow: var(--btn-shadow); }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(99, 102, 241, 0.4); }
+        .btn-secondary { background: var(--glass-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--glass-border-inner); color: var(--text-secondary); }
+        .btn-secondary:hover { background: var(--glass-bg-hover); color: var(--text-primary); border-color: var(--glass-border-hover); }
+        .btn-danger { background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger-color); }
+        .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+        .btn-sm { padding: 4px 10px; font-size: 12px; border-radius: 8px; }
+
+        /* Carousel */
+        .carousel-container {
+            position: relative; border-radius: 24px; overflow: hidden; margin: 0 16px;
+            background: var(--glass-bg-card); backdrop-filter: var(--blur-card); -webkit-backdrop-filter: var(--blur-card);
+            border: 1px solid var(--glass-border-inner);
+            box-shadow: var(--shadow-lg), 0 0 0 1px var(--glass-border-outer), inset 0 1px 0 var(--highlight-top);
+            aspect-ratio: 16 / 9; max-height: 70vh;
+        }
+        .carousel-track { display: flex; width: 100%; height: 100%; transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+        .carousel-slide { min-width: 100%; height: 100%; position: relative; flex-shrink: 0; }
+        .carousel-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .carousel-slide .slide-overlay { position: absolute; bottom: 0; left: 0; right: 0; padding: 56px 32px 28px; background: var(--overlay-gradient); }
+        .carousel-slide .slide-overlay .slide-title { font-size: 18px; font-weight: 600; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+        .carousel-slide .slide-overlay .slide-desc { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 4px; text-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+
+        .carousel-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 10; width: 44px; height: 44px; border-radius: 50%; background: var(--arrow-bg); backdrop-filter: var(--blur-arrow); -webkit-backdrop-filter: var(--blur-arrow); border: 1px solid var(--glass-border-inner); color: #fff; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease; opacity: 0; box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,0.1); }
+        .carousel-container:hover .carousel-arrow { opacity: 1; }
+        .carousel-arrow:hover { background: var(--glass-bg-hover); border-color: var(--glass-border-hover); transform: translateY(-50%) scale(1.05); }
+        .carousel-arrow.prev { left: 16px; }
+        .carousel-arrow.next { right: 16px; }
+        .carousel-dots { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 10; display: flex; gap: 8px; background: var(--dots-bg); backdrop-filter: var(--blur-dots); -webkit-backdrop-filter: var(--blur-dots); padding: 6px 14px; border-radius: 24px; border: 1px solid var(--glass-border-inner); box-shadow: var(--shadow-sm); }
+        .carousel-dots .dot { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 50%; background: var(--dots-inactive); cursor: pointer; transition: all 0.3s ease; }
+        .carousel-dots .dot.active { background: var(--dots-active); width: 22px; border-radius: 3px; }
+
+        /* Album management */
+        .album-layout { display: flex; gap: 20px; margin: 0 16px; min-height: 60vh; }
+        .album-sidebar { width: 240px; min-width: 240px; display: flex; flex-direction: column; gap: 12px; }
+        .album-list { flex: 1; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; max-height: calc(100vh - 320px); }
+        .album-item {
+            padding: 10px 14px; border-radius: 12px; cursor: pointer; transition: all 0.2s ease;
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 14px; color: var(--text-secondary);
+            background: var(--glass-bg); border: 1px solid var(--glass-border-inner);
+        }
+        .album-item:hover { background: var(--glass-bg-hover); color: var(--text-primary); }
+        .album-item.active { background: var(--glass-bg-active); color: var(--text-primary); border-color: var(--accent-1); }
+        .album-item .album-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .album-item .album-count { font-size: 11px; color: var(--text-tertiary); margin-left: 8px; flex-shrink: 0; }
+        .album-item .album-actions { display: none; gap: 4px; margin-left: 8px; }
+        .album-item:hover .album-actions { display: flex; }
+        .album-item .album-actions button {
+            width: 24px; height: 24px; border-radius: 6px; border: none; cursor: pointer;
+            font-size: 12px; display: flex; align-items: center; justify-content: center;
+            background: transparent; color: var(--text-tertiary); transition: all 0.2s;
+        }
+        .album-item .album-actions button:hover { background: var(--glass-bg-hover); color: var(--text-primary); }
+        .album-item .album-actions button.del-btn:hover { color: var(--danger-color); }
+
+        .album-content { flex: 1; min-width: 0; }
+
+        /* Search bar */
+        .search-bar {
+            display: flex; gap: 8px; align-items: center;
+        }
+        .search-bar input {
+            flex: 1; padding: 8px 14px; border-radius: 10px; font-size: 13px; font-family: inherit;
+            background: var(--glass-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border-inner); color: var(--text-primary); outline: none; transition: all 0.3s;
+        }
+        .search-bar input:focus { border-color: var(--accent-1); }
+        .search-bar input::placeholder { color: var(--text-tertiary); }
+
+        /* Image grid */
+        .image-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+        .image-card {
+            border-radius: 16px; overflow: hidden;
+            background: var(--glass-bg-card); backdrop-filter: var(--blur-card); -webkit-backdrop-filter: var(--blur-card);
+            border: 1px solid var(--glass-border-inner);
+            box-shadow: var(--shadow-sm), inset 0 1px 0 var(--highlight-top);
+            transition: all 0.3s ease; cursor: pointer;
+        }
+        .image-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--glass-border-hover); }
+        .image-card .card-img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
+        .image-card .card-body { padding: 12px; }
+        .image-card .card-title { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .image-card .card-desc { font-size: 12px; color: var(--text-tertiary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 8px; }
+        .image-card .card-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+        .tag {
+            display: inline-block; padding: 2px 8px; border-radius: 6px;
+            font-size: 11px; font-weight: 500;
+            background: var(--tag-bg); color: var(--tag-color);
+        }
+        .image-card .card-actions { display: flex; gap: 4px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--glass-border-inner); }
+        .album-image-grid {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            align-items: start;
+        }
+        .album-image-grid .image-card {
+            min-width: 0;
+            border-radius: 12px;
+        }
+        .album-image-grid .image-card-img {
+            width: 100%;
+            aspect-ratio: 9 / 16;
+            overflow: hidden;
+            background: var(--glass-bg);
+        }
+        .album-image-grid .image-card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .album-image-grid .image-card-info {
+            padding: 10px;
+        }
+        .album-image-grid .image-card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .album-image-grid .image-card-meta {
+            margin-top: 4px;
+            font-size: 11px;
+            color: var(--text-tertiary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; inset: 0; z-index: 300; display: none;
+            align-items: center; justify-content: center;
+            background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+        }
+        .modal-overlay.open { display: flex; }
+        .modal {
+            background: var(--glass-bg); backdrop-filter: var(--blur-card); -webkit-backdrop-filter: var(--blur-card);
+            border: 1px solid var(--glass-border-inner); border-radius: 20px;
+            box-shadow: var(--shadow-lg), 0 0 0 1px var(--glass-border-outer), inset 0 1px 0 var(--highlight-top);
+            padding: 28px; width: 90%; max-width: 500px; position: relative;
+        }
+        .modal h3 { font-size: 18px; font-weight: 600; margin-bottom: 20px; color: var(--text-primary); }
+        .modal .form-group { margin-bottom: 16px; }
+        .modal .form-group label { display: block; font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px; }
+        .modal .form-group input, .modal .form-group textarea {
+            width: 100%; padding: 10px 14px; border-radius: 10px; font-size: 14px; font-family: inherit;
+            background: var(--glass-bg); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            border: 1px solid var(--glass-border-inner); color: var(--text-primary); outline: none; transition: all 0.3s;
+        }
+        .modal .form-group textarea { resize: vertical; min-height: 80px; }
+        .modal .form-group input:focus, .modal .form-group textarea:focus { border-color: var(--accent-1); }
+        .modal .form-group input[type="file"] { padding: 8px 12px; font-size: 13px; }
+        .modal .form-group input[type="file"]::file-selector-button {
+            padding: 6px 12px; border-radius: 8px; border: none;
+            background: var(--btn-bg); color: var(--btn-color); font-family: inherit; font-size: 12px; cursor: pointer; margin-right: 10px;
+        }
+        .modal .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 24px; }
+        .modal .close-btn {
+            position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; border-radius: 50%;
+            background: var(--glass-bg); border: 1px solid var(--glass-border-inner); color: var(--text-tertiary);
+            cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; transition: all 0.2s;
+        }
+        .modal .close-btn:hover { background: var(--glass-bg-hover); color: var(--text-primary); }
+        .preview-img { width: 100%; max-height: 200px; object-fit: contain; border-radius: 10px; margin-bottom: 12px; display: none; }
+
+        /* Status */
+        .status-msg { padding: 8px 14px; border-radius: 10px; font-size: 13px; margin-bottom: 12px; display: none; }
+        .status-msg.error { display: block; background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger-color); }
+        .status-msg.success { display: block; background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.2); color: #22c55e; }
+
+        /* Empty state */
+        .empty-state {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 80px 32px; text-align: center; min-height: 55vh; margin: 0 16px; border-radius: 24px;
+            background: var(--glass-bg-card); backdrop-filter: var(--blur-card); -webkit-backdrop-filter: var(--blur-card);
+            border: 1px solid var(--glass-border-inner);
+            box-shadow: var(--shadow-md), 0 0 0 1px var(--glass-border-outer), inset 0 1px 0 var(--highlight-top);
+            position: relative; overflow: hidden;
+        }
+        .empty-state .empty-icon { font-size: 64px; margin-bottom: 20px; opacity: 0.35; position: relative; z-index: 1; }
+        .empty-state h3 { font-size: 18px; font-weight: 600; margin-bottom: 8px; color: var(--text-primary); position: relative; z-index: 1; }
+        .empty-state p { font-size: 14px; color: var(--text-tertiary); max-width: 360px; line-height: 1.6; position: relative; z-index: 1; }
+        .hidden { display: none !important; }
+
+        /* Pagination */
+        .pagination { display: flex; gap: 8px; justify-content: center; align-items: center; margin-top: 24px; }
+        .pagination button {
+            padding: 6px 14px; border-radius: 8px; font-size: 13px; font-family: inherit; cursor: pointer; transition: all 0.2s;
+            background: var(--glass-bg); border: 1px solid var(--glass-border-inner); color: var(--text-secondary);
+        }
+        .pagination button:hover:not(:disabled) { background: var(--glass-bg-hover); color: var(--text-primary); }
+        .pagination button:disabled { opacity: 0.3; cursor: default; }
+        .pagination span { font-size: 13px; color: var(--text-tertiary); }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 68px; min-width: 68px; margin: 8px; }
+            .sidebar .brand-text, .sidebar .nav-label, .sidebar .nav-section-title { opacity: 0; width: 0; overflow: hidden; }
+            .sidebar .nav-item { justify-content: center; padding: 10px 0; }
+            .sidebar .nav-item.active::before { opacity: 0; }
+            .theme-toggle { bottom: 18px; left: 14px; width: 38px; height: 38px; }
+            .navbar { margin: 8px 12px 0; padding: 12px 16px; border-radius: 14px; }
+            .main { padding: 20px 8px 30px; }
+            .section-header { margin: 0 8px 18px; }
+            .carousel-container { margin: 0 8px; border-radius: 14px; }
+            .carousel-arrow { width: 34px; height: 34px; font-size: 16px; opacity: 1; }
+            .album-layout { flex-direction: column; margin: 0 8px; }
+            .album-sidebar { width: 100%; min-width: 100%; }
+            .album-list { flex-direction: row; flex-wrap: wrap; max-height: none; }
+            .album-item { flex: 0 0 auto; }
+            .image-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+            .album-image-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (min-width: 769px) and (max-width: 1180px) {
+            .album-image-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+    </style>
+</head>
+<div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+</div>
+
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题">
+    <svg class="icon-dark" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <svg class="icon-light" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+</button>
+
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="brand"><span>📸</span><span class="brand-text">我的相册</span></div>
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="切换侧边栏">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-section-title">导航</div>
+        <a class="nav-item active" data-section="home" href="#"><span class="nav-icon">🏠</span><span class="nav-label">主页</span></a>
+        <a class="nav-item" data-section="album" href="#"><span class="nav-icon">🖼️</span><span class="nav-label">相册管理</span></a>
+    </nav>
+</aside>
+
+<div class="content-area">
+    <div id="bannerContainer"></div>
+    <main class="main">
+        <div id="contentContainer"></div>
+    </main>
+</div>
+
+<!-- Upload Modal -->
+<div class="modal-overlay" id="uploadModal">
+    <div class="modal">
+        <button class="close-btn" onclick="closeModal('uploadModal')">×</button>
+        <h3>📤 上传图片</h3>
+        <div class="status-msg" id="uploadStatus"></div>
+        <div class="form-group">
+            <label>选择图片</label>
+            <input type="file" id="uploadFile" accept="image/*" onchange="previewFile()">
+        </div>
+        <img class="preview-img" id="uploadPreview">
+        <div class="form-group">
+            <label>标题</label>
+            <input type="text" id="uploadTitle" placeholder="给图片起个名字">
+        </div>
+        <div class="form-group">
+            <label>描述</label>
+            <textarea id="uploadDesc" placeholder="介绍一下这张图片..."></textarea>
+        </div>
+        <div class="form-group">
+            <label>标签（逗号分隔）</label>
+            <input type="text" id="uploadTags" placeholder="风景, 旅行, 日落">
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeModal('uploadModal')">取消</button>
+            <button class="btn btn-primary" onclick="uploadImage()">上传</button>
+        </div>
+    </div>
+</div>
+
+<!-- Album Form Modal -->
+<div class="modal-overlay" id="albumFormModal">
+    <div class="modal">
+        <button class="close-btn" onclick="closeModal('albumFormModal')">×</button>
+        <h3 id="albumFormTitle">📁 新建相册</h3>
+        <div class="status-msg" id="albumFormStatus"></div>
+        <input type="hidden" id="editAlbumId">
+        <div class="form-group">
+            <label>相册名称</label>
+            <input type="text" id="albumFormName" placeholder="给相册起个名字">
+        </div>
+        <div class="form-group">
+            <label>描述</label>
+            <textarea id="albumFormDesc" placeholder="描述这个相册..."></textarea>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeModal('albumFormModal')">取消</button>
+            <button class="btn btn-primary" id="albumFormSubmitBtn" onclick="saveAlbum()">创建</button>
+        </div>
+    </div>
+</div>
+
+<!-- Image Detail Modal -->
+<div class="modal-overlay" id="detailModal">
+    <div class="modal" style="max-width:600px;">
+        <button class="close-btn" onclick="closeModal('detailModal')">×</button>
+        <img id="detailImg" style="width:100%;max-height:350px;object-fit:contain;border-radius:12px;margin-bottom:16px;">
+        <h3 id="detailTitle" style="margin-bottom:4px;"></h3>
+        <p id="detailDesc" style="font-size:13px;color:var(--text-tertiary);margin-bottom:8px;"></p>
+        <div id="detailTags" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px;"></div>
+        <p style="font-size:12px;color:var(--text-tertiary);"><span id="detailSize"></span> · <span id="detailDate"></span></p>
+        <div class="modal-actions">
+            <button class="btn btn-danger btn-sm" id="detailDeleteBtn" onclick="deleteImageFromDetail()">删除</button>
+            <button class="btn btn-secondary" onclick="closeModal('detailModal')">关闭</button>
+        </div>
+    </div>
+</div>
+
+<!-- Add to Album Modal -->
+<div class="modal-overlay" id="addToAlbumModal">
+    <div class="modal">
+        <button class="close-btn" onclick="closeModal('addToAlbumModal')">×</button>
+        <h3>📁 添加到相册</h3>
+        <div class="status-msg" id="addToAlbumStatus"></div>
+        <input type="hidden" id="addToAlbumImageId">
+        <div class="form-group">
+            <label>选择相册</label>
+            <select id="addToAlbumSelect" style="width:100%;padding:10px 14px;border-radius:10px;font-size:14px;font-family:inherit;background:var(--glass-bg);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--glass-border-inner);color:var(--text-primary);outline:none;">
+            </select>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeModal('addToAlbumModal')">取消</button>
+            <button class="btn btn-primary" onclick="addToAlbum()">添加</button>
+        </div>
+    </div>
+</div>
+
+<!-- Profile Edit Modal -->
+<div class="modal-overlay" id="profileModal">
+    <div class="modal" style="max-width:420px;">
+        <button class="close-btn" onclick="closeModal('profileModal')">×</button>
+        <h3>👤 编辑资料</h3>
+        <div class="status-msg" id="profileStatus"></div>
+        <div class="form-group" style="text-align:center;">
+            <label>当前头像</label>
+            <img id="profileAvatar" style="width:80px;height:80px;border-radius:50%;object-fit:cover;cursor:pointer;display:block;margin:0 auto 8px;" title="点击上传新头像">
+            <div class="avatar" id="profileAvatarFallback" style="width:80px;height:80px;border-radius:50%;background:var(--avatar-gradient);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:600;color:#fff;margin:0 auto 8px;">A</div>
+            <input type="file" id="profileAvatarInput" accept="image/*" style="display:none;" onchange="uploadAvatar()">
+        </div>
+        <div class="form-group" style="text-align:center;">
+            <label>历史头像（点击切换）</label>
+            <div class="avatar-grid" id="avatarHistoryGrid"></div>
+        </div>
+        <div class="form-group">
+            <label>昵称</label>
+            <input type="text" id="profileNickName" placeholder="输入昵称">
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeModal('profileModal')">取消</button>
+            <button class="btn btn-primary" onclick="saveProfile()">保存</button>
+        </div>
+        <hr style="margin:20px 0;border:none;border-top:1px solid var(--glass-border-inner);">
+        <h3 style="font-size:16px;margin-bottom:16px;">🔒 修改密码</h3>
+        <div class="status-msg" id="passwordStatus"></div>
+        <div class="form-group">
+            <label>当前密码</label>
+            <input type="password" id="oldPassword" placeholder="输入当前密码">
+        </div>
+        <div class="form-group">
+            <label>新密码</label>
+            <input type="password" id="newPassword" placeholder="至少6位密码">
+        </div>
+        <div class="form-group">
+            <label>确认新密码</label>
+            <input type="password" id="confirmPassword" placeholder="再次输入新密码">
+        </div>
+        <div class="modal-actions">
+            <span style="font-size:12px;color:var(--text-tertiary);margin-right:auto;"></span>
+            <button class="btn btn-secondary" onclick="changePassword()">修改密码</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ─── API Fetch Wrapper ───────────────────────────────
+function apiFetch(url, options = {}) {
+    const token = sessionStorage.getItem('jwt_token');
+    const headers = { ...(options.headers || {}) };
+    if (token) {
+        headers['Authorization'] = 'Bearer ' + token;
+    }
+    return fetch(url, { ...options, headers })
+        .then(resp => {
+            if (resp.status === 401) {
+                sessionStorage.removeItem('jwt_token');
+                sessionStorage.removeItem('album_user');
+                window.location.href = '/login.html';
+            }
+            return resp;
+        });
+}
+
+// ─── Theme ──────────────────────────────────────────
+const THEME_KEY = 'album_theme';
+function getSystemTheme() { return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+function applyTheme(theme) { if (theme === 'light') document.documentElement.setAttribute('data-theme', 'light'); else document.documentElement.removeAttribute('data-theme'); }
+function cycleTheme() {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (!saved || saved === 'dark') { localStorage.setItem(THEME_KEY, 'light'); applyTheme('light'); }
+    else if (saved === 'light') { localStorage.removeItem(THEME_KEY); applyTheme(getSystemTheme()); }
+    else { localStorage.setItem(THEME_KEY, 'dark'); applyTheme('dark'); }
+}
+applyTheme(getTheme() || getSystemTheme());
+document.getElementById('themeToggle').addEventListener('click', cycleTheme);
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if (!localStorage.getItem(THEME_KEY)) applyTheme(getSystemTheme());
+});
+
+function getTheme() {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+    return null;
+}
+
+// ─── Sidebar ────────────────────────────────────────
+document.getElementById('sidebarToggle').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('collapsed');
+});
+
+// ─── Navigation (loads sub-pages) ───────────────────
+const navItems = document.querySelectorAll('.nav-item');
+const sections = { home: 'main.html', album: 'album.html' };
+const titleMap = { home: '⭐ 图片精选', album: '🖼️ 相册管理' };
+let currentSection = 'home';
+
+navItems.forEach(item => {
+    item.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const section = item.dataset.section;
+        if (currentSection === section) return;
+        currentSection = section;
+        navItems.forEach(n => n.classList.remove('active'));
+        item.classList.add('active');
+        document.getElementById('pageTitle').textContent = titleMap[section];
+        await loadContent(sections[section]);
+        if (section === 'home' && typeof loadHomeImages === 'function') loadHomeImages(1);
+        if (section === 'album' && typeof loadAlbums === 'function') loadAlbums();
+    });
+});
+
+// ─── Dynamic content loader ─────────────────────────
+async function loadComponent(url, targetId) {
+    try {
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error('Failed to load ' + url);
+        const html = await resp.text();
+        const container = document.getElementById(targetId);
+        container.innerHTML = html;
+        // Extract and execute scripts
+        const scripts = container.querySelectorAll('script');
+        scripts.forEach(oldScript => {
+            const newScript = document.createElement('script');
+            if (oldScript.src) {
+                newScript.src = oldScript.src;
+            } else {
+                newScript.textContent = oldScript.textContent;
+            }
+            document.body.appendChild(newScript);
+            oldScript.remove();
+        });
+    } catch (e) {
+        console.error('Failed to load component:', url, e);
+    }
+}
+
+async function loadContent(url) {
+    await loadComponent(url, 'contentContainer');
+}
+
+// ─── Init ────────────────────────────────────────────
+loadComponent('banner.html', 'bannerContainer');
+loadContent('main.html');
+
+// ─── Modal helpers ──────────────────────────────────
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.classList.remove('open'); });
+});
+
+// ─── Shared UI helpers ──────────────────────────────
+function showStatus(id, msg, type) {
+    const el = document.getElementById(id);
+    if (el) { el.textContent = msg; el.className = 'status-msg ' + type; }
+}
+
+// ─── Utility functions ──────────────────────────────
+function escapeHtml(str) {
+    if (!str) return '';
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+function escapeAttr(str) {
+    if (!str) return '';
+    return str.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function formatSize(bytes) {
+    if (!bytes || bytes === 0) return '0 B';
+    const k = 1024;
+    const sizes = ['B', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+}
+</script>
+
+</body>
+</html>

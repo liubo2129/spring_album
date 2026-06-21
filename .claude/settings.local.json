@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(jar tf *)",
+      "Bash(javap -classpath /Users/liubo/.m2/repository/com/baomidou/mybatis-plus-extension/3.5.9/mybatis-plus-extension-3.5.9.jar com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor)",
+      "Bash(javap -classpath /Users/liubo/.m2/repository/com/baomidou/mybatis-plus-extension/3.5.9/mybatis-plus-extension-3.5.9.jar com.baomidou.mybatisplus.extension.plugins.pagination.Page)",
+      "WebSearch",
+      "Bash(mvn compile *)",
+      "Bash(mvn spring-boot:run)",
+      "Bash(curl -s http://localhost:8080/swagger-ui/index.html)",
+      "Bash(curl -s http://localhost:8080/v3/api-docs)",
+      "Bash(python3 -m json.tool)",
+      "Bash(kill %1)",
+      "Bash(mvn package *)",
+      "Bash(mkdir -p ~/.m2)",
+      "Bash(mvn clean *)",
+      "Bash(git init *)",
+      "Bash(git add *)",
+      "Bash(git commit -m 'Initial commit: Spring Boot album management app with JWT auth *)"
+    ],
+    "additionalDirectories": [
+      "/Users/liubo/.m2"
+    ]
+  }
+}

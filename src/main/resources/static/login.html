@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>相册管理系统 - 登录</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* ─── 噪声纹理 SVG ──────────────────────────────── */
+        :root {
+            --noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+        }
+
+        /* ─── 暗色主题 ─────────────────────────────────── */
+        :root {
+            --bg-base: #0a0a12;
+            --bg-panel: #0a0a12;
+            --text-primary: #f0f0f5;
+            --text-secondary: rgba(240, 240, 245, 0.65);
+            --text-tertiary: rgba(240, 240, 245, 0.35);
+
+            --glass-bg: rgba(22, 22, 40, 0.45);
+            --glass-bg-hover: rgba(28, 28, 50, 0.55);
+            --glass-border-inner: rgba(255, 255, 255, 0.08);
+            --glass-border-outer: rgba(255, 255, 255, 0.04);
+
+            --shadow-sm: 0 4px 24px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 16px 48px rgba(0, 0, 0, 0.45);
+            --shadow-lg: 0 32px 80px rgba(0, 0, 0, 0.55);
+            --highlight-top: rgba(255, 255, 255, 0.06);
+            --highlight-bottom: rgba(255, 255, 255, 0.02);
+
+            --input-bg: rgba(255, 255, 255, 0.05);
+            --input-border: rgba(255, 255, 255, 0.1);
+            --input-placeholder: rgba(255, 255, 255, 0.25);
+            --input-focus-border: rgba(255, 255, 255, 0.25);
+            --input-focus-glow: rgba(99, 102, 241, 0.15);
+
+            --btn-bg: linear-gradient(135deg, #6366f1, #8b5cf6);
+            --btn-color: #fff;
+            --btn-shadow: 0 4px 20px rgba(99, 102, 241, 0.35);
+            --btn-hover-shadow: 0 6px 28px rgba(99, 102, 241, 0.5);
+
+            --accent-1: #6366f1;
+            --accent-2: #8b5cf6;
+            --accent-3: #ec4899;
+
+            --captcha-bg: rgba(255, 255, 255, 0.04);
+            --captcha-border: rgba(255, 255, 255, 0.1);
+
+            --toggle-pwd-color: rgba(255, 255, 255, 0.35);
+            --toggle-pwd-hover: rgba(255, 255, 255, 0.7);
+
+            --overlay-from: rgba(10, 10, 18, 0.95);
+            --overlay-to: rgba(10, 10, 18, 0.05);
+
+            --error-color: #f87171;
+            --success-color: #34d399;
+
+            --theme-btn-bg: rgba(22, 22, 40, 0.5);
+            --theme-btn-border: rgba(255, 255, 255, 0.1);
+            --theme-btn-color: rgba(255, 255, 255, 0.5);
+
+            --photo-opacity: 0.45;
+            --blur-card: blur(28px) saturate(1.4);
+            --blur-bg: blur(100px) saturate(1.5);
+
+            --orb-1: rgba(99, 102, 241, 0.12);
+            --orb-2: rgba(139, 92, 246, 0.08);
+            --orb-3: rgba(236, 72, 153, 0.06);
+        }
+
+        /* ─── 亮色主题 ─────────────────────────────────── */
+        [data-theme="light"] {
+            --bg-base: #f0f4f8;
+            --bg-panel: #f0f4f8;
+            --text-primary: #1a1a30;
+            --text-secondary: rgba(26, 26, 48, 0.6);
+            --text-tertiary: rgba(26, 26, 48, 0.35);
+
+            --glass-bg: rgba(255, 255, 255, 0.55);
+            --glass-bg-hover: rgba(255, 255, 255, 0.7);
+            --glass-border-inner: rgba(0, 0, 0, 0.06);
+            --glass-border-outer: rgba(0, 0, 0, 0.03);
+
+            --shadow-sm: 0 4px 24px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 16px 48px rgba(0, 0, 0, 0.07);
+            --shadow-lg: 0 32px 80px rgba(0, 0, 0, 0.1);
+            --highlight-top: rgba(255, 255, 255, 0.7);
+            --highlight-bottom: rgba(255, 255, 255, 0.3);
+
+            --input-bg: rgba(0, 0, 0, 0.03);
+            --input-border: rgba(0, 0, 0, 0.08);
+            --input-placeholder: rgba(0, 0, 0, 0.25);
+            --input-focus-border: rgba(99, 102, 241, 0.4);
+            --input-focus-glow: rgba(99, 102, 241, 0.1);
+
+            --btn-bg: linear-gradient(135deg, #6366f1, #8b5cf6);
+            --btn-color: #fff;
+            --btn-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+            --btn-hover-shadow: 0 6px 28px rgba(99, 102, 241, 0.45);
+
+            --captcha-bg: rgba(0, 0, 0, 0.02);
+            --captcha-border: rgba(0, 0, 0, 0.08);
+
+            --toggle-pwd-color: rgba(0, 0, 0, 0.3);
+            --toggle-pwd-hover: rgba(0, 0, 0, 0.6);
+
+            --overlay-from: rgba(240, 244, 248, 0.95);
+            --overlay-to: rgba(240, 244, 248, 0.05);
+
+            --error-color: #e53e3e;
+            --success-color: #059669;
+
+            --theme-btn-bg: rgba(255, 255, 255, 0.5);
+            --theme-btn-border: rgba(0, 0, 0, 0.08);
+            --theme-btn-color: rgba(0, 0, 0, 0.4);
+
+            --photo-opacity: 0.4;
+            --blur-card: blur(28px) saturate(1.8);
+            --blur-bg: blur(100px) saturate(1.8);
+
+            --orb-1: rgba(99, 102, 241, 0.08);
+            --orb-2: rgba(139, 92, 246, 0.05);
+            --orb-3: rgba(236, 72, 153, 0.03);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            background: var(--bg-base);
+            display: flex;
+            flex-direction: row-reverse;
+            transition: background 0.6s ease;
+        }
+
+        /* ─── 动态光球背景 ─────────────────────────────── */
+        .bg-orbs {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .bg-orbs .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: var(--blur-bg);
+        }
+        .bg-orbs .orb-1 {
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, var(--orb-1), transparent 70%);
+            top: -15%; left: -10%;
+            animation: orbFloat1 16s ease-in-out infinite;
+        }
+        .bg-orbs .orb-2 {
+            width: 480px; height: 480px;
+            background: radial-gradient(circle, var(--orb-2), transparent 70%);
+            bottom: -12%; right: -8%;
+            animation: orbFloat2 20s ease-in-out infinite;
+        }
+        .bg-orbs .orb-3 {
+            width: 350px; height: 350px;
+            background: radial-gradient(circle, var(--orb-3), transparent 70%);
+            top: 50%; left: 50%;
+            animation: orbFloat3 18s ease-in-out infinite;
+        }
+
+        @keyframes orbFloat1 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(80px, -60px) scale(1.08); }
+            66% { transform: translate(-40px, 30px) scale(0.93); }
+        }
+        @keyframes orbFloat2 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-70px, -50px) scale(1.06); }
+        }
+        @keyframes orbFloat3 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(40px, -30px) scale(1.1); }
+            75% { transform: translate(-50px, 40px) scale(0.9); }
+        }
+
+        /* ─── 右侧面板 ───────────────────────────────── */
+        .right-panel {
+            width: 50%;
+            min-width: 480px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            position: relative;
+            z-index: 2;
+            transition: background 0.6s ease;
+        }
+
+        /* ─── 左侧照片区 ─────────────────────────────── */
+        .left-panel {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            background: var(--bg-panel);
+            transition: background 0.6s ease;
+        }
+        .bg-container {
+            position: absolute;
+            inset: 0;
+        }
+        .floating-photo {
+            position: absolute;
+            border-radius: 14px;
+            object-fit: cover;
+            opacity: 0;
+            will-change: transform;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.35);
+        }
+        .floating-photo.loaded { opacity: var(--photo-opacity); }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            background: linear-gradient(270deg, var(--overlay-from) 0%, var(--overlay-from) 38%, var(--overlay-to) 100%);
+            transition: background 0.6s ease;
+        }
+
+        /* ─── 毛玻璃登录卡片 ─────────────────────────── */
+        .login-card-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .login-card {
+            position: relative;
+            padding: 48px 40px 40px;
+            background: var(--glass-bg);
+            backdrop-filter: var(--blur-card);
+            -webkit-backdrop-filter: var(--blur-card);
+            border-radius: 24px;
+            border: 1px solid var(--glass-border-inner);
+            box-shadow:
+                var(--shadow-lg),
+                0 0 0 1px var(--glass-border-outer),
+                inset 0 1px 0 var(--highlight-top),
+                inset 0 -1px 0 var(--highlight-bottom);
+            transition: all 0.5s ease;
+            overflow: hidden;
+        }
+
+        /* 噪声纹理层 */
+        .login-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 24px;
+            background-image: var(--noise);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.6;
+        }
+
+        /* 光线反射条 */
+        .login-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                135deg,
+                transparent 40%,
+                rgba(255, 255, 255, 0.04) 45%,
+                rgba(255, 255, 255, 0.08) 50%,
+                rgba(255, 255, 255, 0.04) 55%,
+                transparent 60%
+            );
+            pointer-events: none;
+            z-index: 1;
+            transition: transform 0.6s ease;
+        }
+        .login-card:hover::after {
+            transform: translate(5%, 5%);
+        }
+
+        .login-card > * { position: relative; z-index: 2; }
+
+        .login-title {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+        .login-title .icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 56px; height: 56px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            font-size: 26px;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
+        }
+        .login-title h1 {
+            color: var(--text-primary);
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+        .login-title p {
+            color: var(--text-tertiary);
+            font-size: 14px;
+            margin-top: 6px;
+        }
+
+        /* ─── 表单 ───────────────────────────────────── */
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .input-wrapper input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .input-wrapper input::placeholder { color: var(--input-placeholder); }
+        .input-wrapper input:focus {
+            border-color: var(--input-focus-border);
+            box-shadow: 0 0 0 4px var(--input-focus-glow);
+        }
+
+        .input-wrapper .toggle-pwd {
+            position: absolute;
+            right: 12px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--toggle-pwd-color);
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s;
+            line-height: 1;
+        }
+        .input-wrapper .toggle-pwd:hover { color: var(--toggle-pwd-hover); }
+        .input-wrapper .toggle-pwd svg { width: 20px; height: 20px; }
+
+        .captcha-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .captcha-row input {
+            flex: 1;
+            padding: 12px 16px;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .captcha-row input::placeholder { color: var(--input-placeholder); }
+        .captcha-row input:focus {
+            border-color: var(--input-focus-border);
+            box-shadow: 0 0 0 4px var(--input-focus-glow);
+        }
+
+        .captcha-box {
+            flex-shrink: 0;
+            width: 110px;
+            height: 44px;
+            border-radius: 12px;
+            cursor: pointer;
+            overflow: hidden;
+            border: 1px solid var(--captcha-border);
+            background: var(--captcha-bg);
+            transition: all 0.25s;
+            position: relative;
+        }
+        .captcha-box:hover {
+            border-color: var(--input-focus-border);
+            box-shadow: 0 0 0 4px var(--input-focus-glow);
+        }
+        .captcha-box img { width: 100%; height: 100%; display: block; }
+
+        .captcha-tip {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            margin-top: 6px;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 13px;
+            margin-top: 8px;
+            background: var(--btn-bg);
+            border: none;
+            border-radius: 12px;
+            color: var(--btn-color);
+            font-size: 15px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--btn-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        .login-btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%);
+            transition: transform 0.4s ease;
+            transform: translateX(-100%);
+        }
+        .login-btn:hover::after { transform: translateX(100%); }
+        .login-btn:hover { box-shadow: var(--btn-hover-shadow); transform: translateY(-1px); }
+        .login-btn:active { transform: scale(0.98) translateY(0); }
+
+        .error-msg, .success-msg {
+            font-size: 13px;
+            margin-top: 12px;
+            text-align: center;
+            min-height: 20px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .error-msg { color: var(--error-color); }
+        .success-msg { color: var(--success-color); }
+        .error-msg.show, .success-msg.show { opacity: 1; }
+
+        /* ─── Tab 切换 ──────────────────────────────── */
+        .tab-row {
+            display: flex;
+            margin-bottom: 28px;
+            border-radius: 12px;
+            background: var(--input-bg);
+            padding: 3px;
+            position: relative;
+            z-index: 2;
+        }
+        .tab-row button {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--text-tertiary);
+            font-size: 14px;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .tab-row button.active {
+            background: var(--btn-bg);
+            color: var(--btn-color);
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+        }
+        .tab-row button:not(.active):hover { color: var(--text-secondary); }
+
+        .form-panel { display: none; }
+        .form-panel.active { display: block; }
+
+        /* ─── 主题切换 ──────────────────────────────── */
+        .theme-toggle {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            z-index: 200;
+            width: 42px; height: 42px;
+            border-radius: 50%;
+            background: var(--theme-btn-bg);
+            backdrop-filter: blur(16px) saturate(1.4);
+            -webkit-backdrop-filter: blur(16px) saturate(1.4);
+            border: 1px solid var(--theme-btn-border);
+            color: var(--theme-btn-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s ease;
+            box-shadow: var(--shadow-sm);
+        }
+        .theme-toggle:hover {
+            background: var(--glass-bg-hover);
+            border-color: var(--glass-border-inner);
+            color: var(--text-secondary);
+            transform: scale(1.1);
+            box-shadow: var(--shadow-md);
+        }
+        .theme-toggle svg { width: 18px; height: 18px; display: none; }
+        .theme-toggle .icon-dark { display: block; }
+        [data-theme="light"] .theme-toggle .icon-dark { display: none; }
+        [data-theme="light"] .theme-toggle .icon-light { display: block; }
+
+        /* ─── 照片动画 ──────────────────────────────── */
+        @keyframes drift1 {
+            0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+            5% { opacity: var(--photo-opacity); }
+            25% { transform: translate(60px, -25vh) rotate(3deg); }
+            50% { transform: translate(-40px, -50vh) rotate(-2deg); }
+            75% { transform: translate(50px, -75vh) rotate(4deg); }
+            100% { transform: translate(-20px, -105vh) rotate(0deg); opacity: var(--photo-opacity); }
+        }
+        @keyframes drift2 {
+            0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+            5% { opacity: var(--photo-opacity); }
+            25% { transform: translate(-70px, -25vh) rotate(-4deg); }
+            50% { transform: translate(50px, -50vh) rotate(3deg); }
+            75% { transform: translate(-40px, -75vh) rotate(-2deg); }
+            100% { transform: translate(30px, -105vh) rotate(0deg); opacity: var(--photo-opacity); }
+        }
+        @keyframes drift3 {
+            0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+            5% { opacity: var(--photo-opacity); }
+            33% { transform: translate(80px, -33vh) rotate(5deg); }
+            66% { transform: translate(-60px, -66vh) rotate(-3deg); }
+            100% { transform: translate(20px, -105vh) rotate(2deg); opacity: var(--photo-opacity); }
+        }
+        @keyframes drift4 {
+            0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+            5% { opacity: var(--photo-opacity); }
+            20% { transform: translate(-40px, -20vh) rotate(-2deg); }
+            40% { transform: translate(70px, -40vh) rotate(4deg); }
+            60% { transform: translate(-30px, -60vh) rotate(-1deg); }
+            80% { transform: translate(50px, -80vh) rotate(3deg); }
+            100% { transform: translate(-10px, -105vh) rotate(0deg); opacity: var(--photo-opacity); }
+        }
+
+        /* ─── 响应式 ────────────────────────────────── */
+        @media (max-width: 960px) {
+            .right-panel { width: 100%; min-width: unset; }
+            .left-panel { display: none; }
+            .theme-toggle { bottom: 16px; left: 16px; }
+            .login-card { padding: 36px 28px 32px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 动态光球 -->
+<div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+</div>
+
+<!-- 主题切换 -->
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题">
+    <svg class="icon-dark" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+    </svg>
+    <svg class="icon-light" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"/>
+        <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+    </svg>
+</button>
+
+<div class="right-panel">
+    <div class="login-card-wrapper">
+        <div class="login-card">
+            <div class="login-title">
+                <span class="icon">📸</span>
+                <h1>欢迎回来</h1>
+                <p>登录以管理您的相册</p>
+            </div>
+
+            <div class="tab-row">
+                <button type="button" class="active" id="tabLogin">登 录</button>
+                <button type="button" id="tabRegister">注 册</button>
+            </div>
+
+            <!-- 登录面板 -->
+            <form class="form-panel active" id="loginForm" autocomplete="off">
+                <div class="form-group">
+                    <label for="username">用户名</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="username" placeholder="请输入用户名" autocomplete="username">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="password" placeholder="请输入密码" autocomplete="current-password">
+                        <button type="button" class="toggle-pwd" id="togglePassword" aria-label="切换密码可见性">
+                            <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>验证码</label>
+                    <div class="captcha-row">
+                        <input type="text" id="captchaInput" placeholder="输入验证码" maxlength="4">
+                        <div class="captcha-box" id="captchaBox" title="点击刷新验证码">
+                            <img id="captchaImg" src="/captcha" alt="验证码">
+                        </div>
+                    </div>
+                    <div class="captcha-tip" id="captchaTip">60 秒后自动刷新</div>
+                </div>
+
+                <button type="submit" class="login-btn">登 录</button>
+                <div class="error-msg" id="loginError"></div>
+            </form>
+
+            <!-- 注册面板 -->
+            <form class="form-panel" id="registerForm" autocomplete="off">
+                <div class="form-group">
+                    <label for="regUsername">用户名</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="regUsername" placeholder="请输入用户名" autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="regPassword">密码</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="regPassword" placeholder="至少 6 位密码" autocomplete="new-password">
+                        <button type="button" class="toggle-pwd" id="toggleRegPassword" aria-label="切换密码可见性">
+                            <svg id="regEyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="regConfirm">确认密码</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="regConfirm" placeholder="再次输入密码" autocomplete="new-password">
+                    </div>
+                </div>
+
+                <button type="submit" class="login-btn">注 册</button>
+                <div class="error-msg" id="regError"></div>
+                <div class="success-msg" id="regSuccess"></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="left-panel">
+    <div class="bg-container" id="bgContainer"></div>
+    <div class="overlay"></div>
+</div>
+
+<script>
+    // ─── 主题切换（三态：dark / light / system）────────────────
+    const THEME_KEY = 'album_theme';
+    const themeToggle = document.getElementById('themeToggle');
+
+    function getSystemTheme() {
+        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+
+    function getTheme() {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === 'light' || saved === 'dark') return saved;
+        return getSystemTheme();
+    }
+
+    function applyTheme(theme) {
+        if (theme === 'light') {
+            document.documentElement.setAttribute('data-theme', 'light');
+        } else {
+            document.documentElement.removeAttribute('data-theme');
+        }
+    }
+
+    function cycleTheme() {
+        const saved = localStorage.getItem(THEME_KEY);
+        // dark → light → system → dark
+        if (!saved || saved === 'dark') {
+            localStorage.setItem(THEME_KEY, 'light');
+            applyTheme('light');
+        } else if (saved === 'light') {
+            localStorage.removeItem(THEME_KEY);
+            applyTheme(getSystemTheme());
+        } else {
+            localStorage.setItem(THEME_KEY, 'dark');
+            applyTheme('dark');
+        }
+    }
+
+    applyTheme(getTheme());
+    themeToggle.addEventListener('click', cycleTheme);
+
+    // 监听系统主题变化（当用户选择 system 时生效）
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        if (!localStorage.getItem(THEME_KEY)) {
+            applyTheme(getSystemTheme());
+        }
+    });
+
+    // ─── 背景浮动照片 ──────────────────────────────────────
+    (function initBackground() {
+        const container = document.getElementById('bgContainer');
+        const photoCount = 20;
+        const animations = ['drift1', 'drift2', 'drift3', 'drift4'];
+
+        for (let i = 0; i < photoCount; i++) {
+            const img = document.createElement('img');
+            const size = 140 + Math.random() * 180;
+            img.className = 'floating-photo';
+            img.src = `https://picsum.photos/${Math.round(size * 1.5)}/${Math.round(size)}?random=${i + Date.now()}`;
+            img.alt = '';
+            img.style.width = size + 'px';
+            img.style.height = size * 0.7 + 'px';
+            img.style.left = 10 + Math.random() * 60 + '%';
+            img.style.bottom = -size * 0.7 + 'px';
+            const duration = 35 + Math.random() * 25;
+            img.style.animation = `${animations[i % animations.length]} ${duration}s ease-in-out infinite`;
+            img.style.animationDelay = Math.random() * -40 + 's';
+            img.draggable = false;
+            img.onload = () => img.classList.add('loaded');
+            container.appendChild(img);
+        }
+    })();
+
+    // ─── 密码可见性切换 ──────────────────────────────────────
+    function setupPwdToggle(inputId, iconId, btnId) {
+        const input = document.getElementById(inputId);
+        const icon = document.getElementById(iconId);
+        document.getElementById(btnId).addEventListener('click', () => {
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            icon.innerHTML = isHidden
+                ? `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24M1 1l22 22"/>`
+                : `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
+        });
+    }
+    setupPwdToggle('password', 'eyeIcon', 'togglePassword');
+    setupPwdToggle('regPassword', 'regEyeIcon', 'toggleRegPassword');
+
+    // ─── 验证码 ──────────────────────────────────────────────
+    const captchaImg = document.getElementById('captchaImg');
+    const captchaBox = document.getElementById('captchaBox');
+    const captchaInput = document.getElementById('captchaInput');
+    const captchaTip = document.getElementById('captchaTip');
+
+    let captchaTimer = null;
+    let countdown = 60;
+
+    function refreshCaptcha() {
+        captchaImg.src = '/captcha?' + Date.now();
+        resetCountdown();
+    }
+
+    function resetCountdown() {
+        if (captchaTimer) clearInterval(captchaTimer);
+        countdown = 60;
+        captchaTip.textContent = '60 秒后自动刷新';
+        captchaTimer = setInterval(() => {
+            countdown--;
+            captchaTip.textContent = `${countdown} 秒后自动刷新`;
+            if (countdown <= 0) refreshCaptcha();
+        }, 1000);
+    }
+
+    captchaBox.addEventListener('click', refreshCaptcha);
+    refreshCaptcha();
+
+    // ─── Tab 切换 ────────────────────────────────────────────
+    const tabLogin = document.getElementById('tabLogin');
+    const tabRegister = document.getElementById('tabRegister');
+    const loginPanel = document.getElementById('loginForm');
+    const registerPanel = document.getElementById('registerForm');
+
+    function switchTab(tab) {
+        tabLogin.classList.toggle('active', tab === 'login');
+        tabRegister.classList.toggle('active', tab === 'register');
+        loginPanel.classList.toggle('active', tab === 'login');
+        registerPanel.classList.toggle('active', tab === 'register');
+        hideMsg('loginError');
+        hideMsg('regError');
+        hideMsg('regSuccess');
+        if (tab === 'login') refreshCaptcha();
+    }
+
+    tabLogin.addEventListener('click', () => switchTab('login'));
+    tabRegister.addEventListener('click', () => switchTab('register'));
+
+    // ─── 登录 ────────────────────────────────────────────────
+    const loginForm = document.getElementById('loginForm');
+    loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value.trim();
+        const captcha = captchaInput.value.trim().toUpperCase();
+
+        if (!username || !password || !captcha) {
+            showMsg('loginError', '请填写完整信息');
+            return;
+        }
+
+        hideMsg('loginError');
+
+        fetch('/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password, captcha })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                if (data.token) {
+                    sessionStorage.setItem('jwt_token', data.token);
+                }
+                sessionStorage.setItem('album_user', username);
+                window.location.href = '/dashboard';
+            } else {
+                showMsg('loginError', data.message || '用户名或密码错误');
+                refreshCaptcha();
+            }
+        })
+        .catch(() => {
+            showMsg('loginError', '登录失败，请稍后重试');
+            refreshCaptcha();
+        });
+    });
+
+    // ─── 注册 ────────────────────────────────────────────────
+    const registerForm = document.getElementById('registerForm');
+    registerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const username = document.getElementById('regUsername').value.trim();
+        const password = document.getElementById('regPassword').value.trim();
+        const confirm = document.getElementById('regConfirm').value.trim();
+
+        hideMsg('regError');
+        hideMsg('regSuccess');
+
+        if (!username || !password || !confirm) {
+            showMsg('regError', '请填写完整信息');
+            return;
+        }
+
+        if (password !== confirm) {
+            showMsg('regError', '两次密码不一致');
+            return;
+        }
+
+        if (password.length < 6) {
+            showMsg('regError', '密码长度不能少于6位');
+            return;
+        }
+
+        fetch('/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                showMsg('regSuccess', '注册成功，请登录');
+                document.getElementById('regUsername').value = '';
+                document.getElementById('regPassword').value = '';
+                document.getElementById('regConfirm').value = '';
+                setTimeout(() => switchTab('login'), 1000);
+            } else {
+                showMsg('regError', data.message || '注册失败');
+            }
+        })
+        .catch(() => {
+            showMsg('regError', '注册失败，请稍后重试');
+        });
+    });
+
+    function showMsg(id, msg) {
+        const el = document.getElementById(id);
+        el.textContent = msg;
+        el.classList.add('show');
+    }
+
+    function hideMsg(id) {
+        const el = document.getElementById(id);
+        el.textContent = '';
+        el.classList.remove('show');
+    }
+</script>
+
+</body>
+</html>

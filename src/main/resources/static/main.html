@@ -1,0 +1,239 @@
+<div class="content-section active" id="section-home">
+    <div class="section-header">
+        <h2>⭐ 图片精选 <small>Featured Photos</small></h2>
+    </div>
+
+    <div class="carousel-container hidden" id="homeCarousel" aria-label="图片精选轮播">
+        <div class="carousel-track" id="homeCarouselTrack"></div>
+        <button class="carousel-arrow prev" id="homeCarouselPrev" onclick="moveHomeCarousel(-1)" aria-label="上一张">‹</button>
+        <button class="carousel-arrow next" id="homeCarouselNext" onclick="moveHomeCarousel(1)" aria-label="下一张">›</button>
+        <div class="carousel-dots" id="homeCarouselDots"></div>
+    </div>
+    <div class="empty-state hidden" id="homeEmpty">
+        <div class="empty-icon">🖼️</div>
+        <h3>还没有图片</h3>
+        <p>从相册中选择</p>
+    </div>
+</div>
+
+<script>
+// ─── Home Images ─────────────────────────────────────
+var detailImageId = null;
+var homePage = 1;
+var homeCarouselImages = [];
+var homeCarouselIndex = 0;
+var homeCarouselTimer = null;
+
+function previewFile() {
+    const file = document.getElementById('uploadFile').files[0];
+    const preview = document.getElementById('uploadPreview');
+    if (file) { preview.src = URL.createObjectURL(file); preview.style.display = 'block'; }
+    else { preview.style.display = 'none'; }
+}
+
+function showUploadModal() {
+    const fileEl = document.getElementById('uploadFile');
+    if (fileEl) fileEl.value = '';
+    const titleEl = document.getElementById('uploadTitle');
+    if (titleEl) titleEl.value = '';
+    const descEl = document.getElementById('uploadDesc');
+    if (descEl) descEl.value = '';
+    const tagsEl = document.getElementById('uploadTags');
+    if (tagsEl) tagsEl.value = '';
+    const previewEl = document.getElementById('uploadPreview');
+    if (previewEl) previewEl.style.display = 'none';
+    const statusEl = document.getElementById('uploadStatus');
+    if (statusEl) { statusEl.className = 'status-msg'; statusEl.textContent = ''; }
+    openModal('uploadModal');
+}
+
+async function uploadImage() {
+    const fileInput = document.getElementById('uploadFile');
+    const file = fileInput.files[0];
+    if (!file) { showStatus('uploadStatus', '请选择一张图片', 'error'); return; }
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('title', document.getElementById('uploadTitle').value);
+    formData.append('description', document.getElementById('uploadDesc').value);
+    const tagsStr = document.getElementById('uploadTags').value.trim();
+    if (tagsStr) {
+        tagsStr.split(',').forEach(t => formData.append('tags', t.trim()));
+    }
+
+    try {
+        const resp = await apiFetch('/api/images', { method: 'POST', body: formData });
+        if (!resp.ok) { const err = await resp.text(); throw new Error(err); }
+        closeModal('uploadModal');
+        if (typeof loadHomeImages === 'function') loadHomeImages(1);
+        if (typeof loadAlbums === 'function') loadAlbums();
+    } catch (e) {
+        showStatus('uploadStatus', '上传失败: ' + e.message, 'error');
+    }
+}
+
+async function loadHomeImages(page) {
+    homePage = page || 1;
+    const params = new URLSearchParams();
+    params.set('page', homePage); params.set('size', 12);
+
+    try {
+        const resp = await apiFetch('/api/images?' + params);
+        if (!resp.ok) throw new Error('Failed to load images');
+        const pageData = await resp.json();
+        homeCarouselImages = pageData.records || [];
+        renderHomeCarousel(homeCarouselImages);
+    } catch (e) {
+        console.error('Failed to load images:', e);
+        homeCarouselImages = [];
+        renderHomeCarousel(homeCarouselImages);
+    }
+}
+
+function renderHomeCarousel(images) {
+    const carousel = document.getElementById('homeCarousel');
+    const track = document.getElementById('homeCarouselTrack');
+    const dots = document.getElementById('homeCarouselDots');
+    const prev = document.getElementById('homeCarouselPrev');
+    const next = document.getElementById('homeCarouselNext');
+    const emptyEl = document.getElementById('homeEmpty');
+    stopHomeCarousel();
+    if (!carousel || !track || !dots) return;
+
+    if (!images || !images.length) {
+        track.innerHTML = '';
+        dots.innerHTML = '';
+        carousel.classList.add('hidden');
+        if (emptyEl) emptyEl.classList.remove('hidden');
+        return;
+    }
+
+    homeCarouselIndex = 0;
+    track.innerHTML = images.map(img => {
+        const title = img.title || img.originalName || '未命名';
+        const desc = img.description || formatSize(img.fileSize);
+        return `<div class="carousel-slide" onclick="showImageDetail(${img.id})">
+            <img src="${escapeAttr(img.url)}" alt="${escapeAttr(title)}">
+            <div class="slide-overlay">
+                <div class="slide-title">${escapeHtml(title)}</div>
+                <div class="slide-desc">${escapeHtml(desc)}</div>
+            </div>
+        </div>`;
+    }).join('');
+    dots.innerHTML = images.map((_, index) =>
+        `<button type="button" class="dot" onclick="setHomeCarouselSlide(${index})" aria-label="第 ${index + 1} 张"></button>`
+    ).join('');
+
+    carousel.classList.remove('hidden');
+    if (emptyEl) emptyEl.classList.add('hidden');
+
+    const hasMultipleSlides = images.length > 1;
+    if (prev) prev.classList.toggle('hidden', !hasMultipleSlides);
+    if (next) next.classList.toggle('hidden', !hasMultipleSlides);
+    dots.classList.toggle('hidden', !hasMultipleSlides);
+
+    setHomeCarouselSlide(0, false);
+    startHomeCarousel();
+}
+
+function setHomeCarouselSlide(index, restartTimer = true) {
+    if (!homeCarouselImages.length) return;
+    const track = document.getElementById('homeCarouselTrack');
+    if (!track) {
+        stopHomeCarousel();
+        return;
+    }
+
+    homeCarouselIndex = (index + homeCarouselImages.length) % homeCarouselImages.length;
+    track.style.transform = `translateX(-${homeCarouselIndex * 100}%)`;
+    document.querySelectorAll('#homeCarouselDots .dot').forEach((dot, dotIndex) => {
+        dot.classList.toggle('active', dotIndex === homeCarouselIndex);
+    });
+
+    if (restartTimer) startHomeCarousel();
+}
+
+function moveHomeCarousel(delta) {
+    setHomeCarouselSlide(homeCarouselIndex + delta);
+}
+
+function startHomeCarousel() {
+    stopHomeCarousel();
+    if (homeCarouselImages.length > 1) {
+        homeCarouselTimer = window.setInterval(() => {
+            setHomeCarouselSlide(homeCarouselIndex + 1, false);
+        }, 5000);
+    }
+}
+
+function stopHomeCarousel() {
+    if (homeCarouselTimer) {
+        window.clearInterval(homeCarouselTimer);
+        homeCarouselTimer = null;
+    }
+}
+
+function renderImageGrid(gridId, images, showAlbumBtn) {
+    const grid = document.getElementById(gridId);
+    if (!grid) return;
+    if (!images || !images.length) { grid.innerHTML = ''; return; }
+    grid.innerHTML = images.map(img => {
+        const tags = (img.tags || []).map(t => `<span class="tag">${escapeHtml(t.name)}</span>`).join('');
+        const albumBtn = showAlbumBtn
+            ? `<button class="btn btn-secondary btn-xs" style="margin-left:auto;" onclick="event.stopPropagation();showAddToAlbum(${img.id})" title="添加到相册">📁</button>`
+            : '';
+        return `<div class="image-card" onclick="showImageDetail(${img.id})">
+            <div class="image-card-img"><img src="${escapeAttr(img.url)}" alt="${escapeAttr(img.title)}" loading="lazy"></div>
+            <div class="image-card-info">
+                <div class="image-card-title">${escapeHtml(img.title || '未命名')}</div>
+                <div class="image-card-meta">${escapeHtml(formatSize(img.fileSize))} · ${escapeHtml(img.contentType || '')}</div>
+                <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;">${tags}${albumBtn}</div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function renderPagination(id, page, total, loadFn) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (total <= 1) { el.innerHTML = ''; return; }
+    let html = `<button ${page <= 1 ? 'disabled' : ''} onclick="${loadFn.name}(${page - 1})">← 上一页</button>`;
+    html += `<span class="page-info">${page} / ${total}</span>`;
+    html += `<button ${page >= total ? 'disabled' : ''} onclick="${loadFn.name}(${page + 1})">下一页 →</button>`;
+    el.innerHTML = html;
+}
+
+async function showImageDetail(imageId) {
+    try {
+        const resp = await apiFetch(`/api/images/${imageId}`);
+        if (!resp.ok) return;
+        const img = await resp.json();
+        detailImageId = img.id;
+        document.getElementById('detailImg').src = img.url;
+        document.getElementById('detailTitle').textContent = img.title || '未命名';
+        document.getElementById('detailDesc').textContent = img.description || '';
+        document.getElementById('detailTags').innerHTML = (img.tags || []).map(t => `<span class="tag">${escapeHtml(t.name)}</span>`).join('');
+        document.getElementById('detailSize').textContent = formatSize(img.fileSize);
+        document.getElementById('detailDate').textContent = img.createdAt ? new Date(img.createdAt).toLocaleDateString('zh-CN') : '';
+        document.getElementById('detailDeleteBtn').onclick = () => deleteImageFromDetail();
+        openModal('detailModal');
+    } catch (e) { console.error(e); }
+}
+
+function deleteImageFromDetail() {
+    if (detailImageId) deleteImage(detailImageId);
+}
+
+async function deleteImage(imageId) {
+    if (!confirm('确定要删除这张图片吗？')) return;
+    try {
+        await apiFetch(`/api/images/${imageId}`, { method: 'DELETE' });
+        closeModal('detailModal');
+        if (typeof loadHomeImages === 'function') loadHomeImages(homePage);
+        if (typeof loadAlbumImages === 'function' && currentAlbumId > 0) loadAlbumImages();
+        if (typeof loadAlbums === 'function') loadAlbums();
+    } catch (e) { console.error(e); }
+}
+
+loadHomeImages(1);
+</script>

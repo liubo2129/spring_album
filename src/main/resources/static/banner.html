@@ -1,0 +1,220 @@
+<nav class="navbar">
+    <div class="page-title" id="pageTitle">⭐ 图片精选</div>
+    <div class="user-area">
+        <span class="username" id="usernameDisplay">admin</span>
+        <img class="avatar-img" id="avatarDisplay" alt="" style="display:none;cursor:pointer;" title="点击编辑资料" onclick="showProfileModal()">
+        <div class="avatar" id="avatarFallback" style="cursor:pointer;" title="点击编辑资料" onclick="showProfileModal()">A</div>
+        <button class="logout-btn" onclick="doLogout()">退出</button>
+    </div>
+</nav>
+
+<script>
+// ─── User info ──────────────────────────────────────
+let currentUser = null;
+
+function updateAvatarDisplay(avatarUrl, fallbackText) {
+    const img = document.getElementById('avatarDisplay');
+    const fallback = document.getElementById('avatarFallback');
+    if (avatarUrl && img) {
+        img.src = avatarUrl;
+        img.style.display = 'block';
+        if (fallback) fallback.style.display = 'none';
+    } else {
+        if (img) img.style.display = 'none';
+        if (fallback) { fallback.style.display = 'flex'; fallback.textContent = fallbackText ? fallbackText.charAt(0).toUpperCase() : 'A'; }
+    }
+}
+
+async function loadUserInfo() {
+    try {
+        const resp = await apiFetch('/api/me');
+        if (resp.ok) {
+            const user = await resp.json();
+            currentUser = user;
+            const el = document.getElementById('usernameDisplay');
+            if (el) el.textContent = user.nickName || user.username;
+            updateAvatarDisplay(user.avatar, user.nickName || user.username);
+            sessionStorage.setItem('album_user', user.username);
+        }
+    } catch (e) {
+        const storedUser = sessionStorage.getItem('album_user');
+        if (storedUser) {
+            const el = document.getElementById('usernameDisplay');
+            if (el) el.textContent = storedUser;
+            updateAvatarDisplay(null, storedUser);
+        }
+    }
+}
+
+const cachedUser = sessionStorage.getItem('album_user');
+if (cachedUser) {
+    const el = document.getElementById('usernameDisplay');
+    if (el) el.textContent = cachedUser;
+    updateAvatarDisplay(null, cachedUser);
+}
+loadUserInfo();
+
+function doLogout() {
+    sessionStorage.removeItem('jwt_token');
+    sessionStorage.removeItem('album_user');
+    window.location.href = '/login.html';
+}
+
+// ─── Profile Modal ──────────────────────────────────
+async function showProfileModal() {
+    if (!currentUser) return;
+    const nickEl = document.getElementById('profileNickName');
+    if (nickEl) nickEl.value = currentUser.nickName || '';
+    const statusEl = document.getElementById('profileStatus');
+    if (statusEl) { statusEl.className = 'status-msg'; statusEl.textContent = ''; }
+    const pwEl = document.getElementById('oldPassword');
+    if (pwEl) pwEl.value = '';
+    const npwEl = document.getElementById('newPassword');
+    if (npwEl) npwEl.value = '';
+    const cpwEl = document.getElementById('confirmPassword');
+    if (cpwEl) cpwEl.value = '';
+    const pwStatus = document.getElementById('passwordStatus');
+    if (pwStatus) { pwStatus.className = 'status-msg'; pwStatus.textContent = ''; }
+    updateProfileAvatarDisplay(currentUser.avatar, currentUser.nickName || currentUser.username);
+    const fileEl = document.getElementById('profileAvatarInput');
+    if (fileEl) fileEl.value = '';
+    await loadAvatarHistory();
+    openModal('profileModal');
+}
+
+function updateProfileAvatarDisplay(avatarUrl, fallbackText) {
+    const img = document.getElementById('profileAvatar');
+    const fallback = document.getElementById('profileAvatarFallback');
+    if (avatarUrl && img) {
+        img.src = avatarUrl;
+        img.style.display = 'block';
+        if (fallback) fallback.style.display = 'none';
+        if (img) img.onclick = () => { const f = document.getElementById('profileAvatarInput'); if (f) f.click(); };
+    } else {
+        if (img) img.style.display = 'none';
+        if (fallback) {
+            fallback.style.display = 'flex';
+            fallback.textContent = fallbackText ? fallbackText.charAt(0).toUpperCase() : 'A';
+            fallback.onclick = () => { const f = document.getElementById('profileAvatarInput'); if (f) f.click(); };
+            fallback.style.cursor = 'pointer';
+        }
+    }
+}
+
+async function loadAvatarHistory() {
+    try {
+        const resp = await apiFetch('/api/me/avatars');
+        if (resp.ok) {
+            const history = await resp.json();
+            const grid = document.getElementById('avatarHistoryGrid');
+            if (!grid) return;
+            if (!history.length) {
+                grid.innerHTML = '<span style="font-size:12px;color:var(--text-tertiary);">暂无历史头像</span>';
+                return;
+            }
+            grid.innerHTML = history.map(h =>
+                `<img class="avatar-item ${h.url === (currentUser && currentUser.avatar) ? 'current' : ''}" src="${h.url}" title="点击切换" onclick="switchAvatar(${h.id})">`
+            ).join('');
+        }
+    } catch (e) { console.error('Failed to load avatar history:', e); }
+}
+
+async function uploadAvatar() {
+    const fileInput = document.getElementById('profileAvatarInput');
+    if (!fileInput) return;
+    const file = fileInput.files[0];
+    if (!file) return;
+    const formData = new FormData();
+    formData.append('file', file);
+    try {
+        const resp = await apiFetch('/api/me/avatar', { method: 'PUT', body: formData });
+        if (resp.ok) {
+            const data = await resp.json();
+            if (currentUser) currentUser.avatar = data.avatar;
+            updateProfileAvatarDisplay(data.avatar, currentUser ? currentUser.nickName || currentUser.username : 'A');
+            updateAvatarDisplay(data.avatar, currentUser ? currentUser.nickName || currentUser.username : 'A');
+            showStatus('profileStatus', '头像已更新', 'success');
+            await loadAvatarHistory();
+        } else {
+            const err = await resp.json();
+            showStatus('profileStatus', err.error || '上传失败', 'error');
+        }
+    } catch (e) { showStatus('profileStatus', '上传失败', 'error'); }
+}
+
+async function switchAvatar(historyId) {
+    try {
+        const resp = await apiFetch(`/api/me/avatars/${historyId}`, { method: 'PUT' });
+        if (resp.ok) {
+            const data = await resp.json();
+            if (currentUser) currentUser.avatar = data.avatar;
+            updateProfileAvatarDisplay(data.avatar, currentUser ? currentUser.nickName || currentUser.username : 'A');
+            updateAvatarDisplay(data.avatar, currentUser ? currentUser.nickName || currentUser.username : 'A');
+            showStatus('profileStatus', '头像已切换', 'success');
+            await loadAvatarHistory();
+        } else {
+            const err = await resp.json();
+            showStatus('profileStatus', err.error || '切换失败', 'error');
+        }
+    } catch (e) { showStatus('profileStatus', '切换失败', 'error'); }
+}
+
+async function saveProfile() {
+    const nickEl = document.getElementById('profileNickName');
+    const nickName = nickEl ? nickEl.value.trim() : '';
+    try {
+        const resp = await apiFetch('/api/me', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nickName })
+        });
+        if (resp.ok) {
+            const user = await resp.json();
+            currentUser = user;
+            const el = document.getElementById('usernameDisplay');
+            if (el) el.textContent = user.nickName || user.username;
+            updateAvatarDisplay(user.avatar, user.nickName || user.username);
+            closeModal('profileModal');
+        } else {
+            const err = await resp.json();
+            showStatus('profileStatus', err.error || '保存失败', 'error');
+        }
+    } catch (e) { showStatus('profileStatus', '保存失败', 'error'); }
+}
+
+async function changePassword() {
+    const oldEl = document.getElementById('oldPassword');
+    const newEl = document.getElementById('newPassword');
+    const confirmEl = document.getElementById('confirmPassword');
+    const oldPassword = oldEl ? oldEl.value : '';
+    const newPassword = newEl ? newEl.value : '';
+    const confirmPassword = confirmEl ? confirmEl.value : '';
+
+    if (!oldPassword || !newPassword || !confirmPassword) {
+        showStatus('passwordStatus', '请填写完整信息', 'error'); return;
+    }
+    if (newPassword.length < 6) {
+        showStatus('passwordStatus', '新密码至少6位', 'error'); return;
+    }
+    if (newPassword !== confirmPassword) {
+        showStatus('passwordStatus', '两次新密码不一致', 'error'); return;
+    }
+
+    try {
+        const resp = await apiFetch('/api/me/password', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ oldPassword, newPassword })
+        });
+        if (resp.ok) {
+            showStatus('passwordStatus', '密码修改成功', 'success');
+            if (oldEl) oldEl.value = '';
+            if (newEl) newEl.value = '';
+            if (confirmEl) confirmEl.value = '';
+        } else {
+            const err = await resp.json();
+            showStatus('passwordStatus', err.error || '修改失败', 'error');
+        }
+    } catch (e) { showStatus('passwordStatus', '修改失败', 'error'); }
+}
+</script>
